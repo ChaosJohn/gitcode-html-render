@@ -1,0 +1,36 @@
+.gitignore
+  h_24be5f9e02d8b0 1-7
+README.md
+  h_24be5f9e02d8b0 2-76
+extension/app.js
+  h_24be5f9e02d8b0 1-622
+extension/background.js
+  h_24be5f9e02d8b0 1-318
+extension/content.js
+  h_24be5f9e02d8b0 1-67
+extension/index.html
+  h_24be5f9e02d8b0 1-48
+extension/manifest.json
+  h_24be5f9e02d8b0 1-61
+extension/no-sw.js
+  h_24be5f9e02d8b0 1-27
+extension/rules.json
+  h_24be5f9e02d8b0 1-51
+extension/style.css
+  h_24be5f9e02d8b0 1-280
+scripts/gen_icons.py
+  h_24be5f9e02d8b0 1-125
+scripts/smoke_test.js
+  h_24be5f9e02d8b0 1-231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "182bbb74fa7b2280d9aa5f0b26d645e1426e4a00",
+  "prompts": {},
+  "humans": {
+    "h_24be5f9e02d8b0": {
+      "author": "Chaos John <chaosjohn.yjh@iclpud.com>"
+    }
+  }
+}
