@@ -1,0 +1,7 @@
+# Chrome 自动生成（加载扩展时校验 DNR 静态规则产生）
+extension/_metadata/
+
+# 测试产物
+node_modules/
+*.log
+.DS_Store

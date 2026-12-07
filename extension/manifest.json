@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "GitCode Browser-in-Browser",
+  "version": "1.6.1",
+  "description": "在 browser-in-browser 中渲染 gitcode raw HTML。全局拦截 raw.gitcode.com 的 *.html 新标签，转入工具内新 tab 用 iframe 渲染。",
+  "permissions": [
+    "tabs",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://gitcode.com/*",
+    "https://*.gitcode.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gitcode.com/*",
+        "https://*.gitcode.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://gitcode.com/*",
+        "https://*.gitcode.com/*"
+      ],
+      "js": [
+        "no-sw.js"
+      ],
+      "world": "MAIN",
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "raw_html_content_type",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "action": {
+    "default_title": "打开 Browser-in-Browser"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

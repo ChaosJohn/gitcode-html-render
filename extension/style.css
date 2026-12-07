@@ -1,0 +1,280 @@
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --tab: #273449;
+  --line: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+  overflow: hidden;
+}
+
+/* ---------- 顶部 tab 栏 ---------- */
+
+#tabstrip {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 8px 0;
+  background: var(--panel);
+  flex: 0 0 auto;
+}
+
+#tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+#tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 230px;
+  min-width: 110px;
+  padding: 7px 10px;
+  background: var(--tab);
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+}
+.tab .t {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab .x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tab .x:hover { background: rgba(255, 255, 255, 0.15); }
+
+#newtab {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--tab);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+#newtab:hover { background: var(--line); }
+
+/* ---------- 地址栏 ---------- */
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+#reload {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--tab);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+#reload:hover { background: var(--line); }
+
+#addr-wrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+#addr {
+  width: 100%;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0b1220;
+  color: var(--text);
+  outline: none;
+}
+#addr:focus { border-color: var(--accent); }
+
+/* 快捷地址下拉 */
+#addr-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #0b1220;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 60;
+  overflow: hidden;
+}
+.addr-item {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.addr-item:hover, .addr-item.hl { background: var(--tab); }
+.addr-item .t1 { color: var(--text); font-size: 13px; }
+.addr-item .t2 {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+/* 空白标签页占位 */
+.frame-ph {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.frame-ph.active { display: flex; }
+.frame-ph .ph-icon { font-size: 42px; opacity: 0.4; }
+.frame-ph .ph-text { font-size: 13px; line-height: 1.9; }
+
+#mode {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0b1220;
+  cursor: pointer;
+  user-select: none;
+}
+#mode.ok { color: #4ade80; border-color: #14532d; }
+#mode.warn { color: #fbbf24; border-color: #713f12; }
+
+/* ---------- 诊断面板 ---------- */
+
+#diag {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 520px;
+  max-width: calc(100vw - 24px);
+  max-height: 60vh;
+  overflow: auto;
+  background: #0b1220;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+#diag-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+#diag-head b { flex: 1; }
+#diag-head button {
+  border: 1px solid var(--line);
+  background: var(--tab);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+#diag-head button:hover { background: var(--line); }
+#diag-out {
+  margin: 0;
+  padding: 10px 12px;
+  color: #a5f3fc;
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---------- 内容区 ---------- */
+
+#viewport {
+  flex: 1;
+  position: relative;
+  background: #0b1220;
+}
+
+#viewport iframe.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: none;
+  background: #fff;
+}
+#viewport iframe.frame.active { display: block; }
+
+/* ---------- 沉浸模式（solo）----------
+ * 非工具内打开的单个 raw HTML（拦截自动新建的工具页）：
+ * 隐藏 tabbar 与地址栏，只显示渲染内容；鼠标移到顶部边缘可临时呼出。
+ */
+#edge-trigger { display: none; }
+body.solo #edge-trigger {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  z-index: 99;
+}
+body.solo #tabstrip,
+body.solo #toolbar { display: none; }
+body.solo.peek #tabstrip,
+body.solo.peek #toolbar {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+body.solo.peek #toolbar { top: 40px; }

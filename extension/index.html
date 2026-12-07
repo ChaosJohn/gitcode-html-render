@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser-in-Browser</title>
+  <link rel="icon" href="icons/icon48.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 顶部 tab 栏 -->
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="newtab" title="新建标签页（空白页）">+</button>
+  </div>
+
+  <!-- 地址栏 -->
+  <div id="toolbar">
+    <button id="reload" title="重新加载当前标签页">&#10227;</button>
+    <div id="addr-wrap">
+      <input id="addr" type="text" spellcheck="false" autocomplete="off"
+             placeholder="输入网址并回车；点击输入框可从快捷地址列表选择" />
+      <div id="addr-menu" hidden></div>
+    </div>
+    <span id="mode" title="点击查看诊断"></span>
+  </div>
+
+  <!-- 诊断面板 -->
+  <div id="diag" hidden>
+    <div id="diag-head">
+      <b>诊断信息</b>
+      <button id="diag-probe">重新探测 gitcode.com</button>
+      <button id="diag-repair">修复 SW 缓存</button>
+      <button id="diag-copy">复制结果</button>
+      <button id="diag-close">关闭</button>
+    </div>
+    <pre id="diag-out">正在收集…</pre>
+  </div>
+
+  <!-- 内容区：所有内部 tab 的 iframe 常驻，切换显隐以保留状态 -->
+  <div id="viewport"></div>
+
+  <!-- 沉浸模式（solo）：鼠标移到顶部边缘临时呼出界面 -->
+  <div id="edge-trigger"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
