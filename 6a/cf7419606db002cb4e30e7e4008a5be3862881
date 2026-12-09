@@ -1,0 +1,14 @@
+.github/workflows/deploy-pages.yml
+  h_24be5f9e02d8b0 25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6acf7419606db002cb4e30e7e4008a5be3862881",
+  "prompts": {},
+  "humans": {
+    "h_24be5f9e02d8b0": {
+      "author": "Chaos John <chaosjohn.yjh@iclpud.com>"
+    }
+  }
+}
