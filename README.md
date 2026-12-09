@@ -4,31 +4,30 @@
 
 GitCode 的 blob 页面（如 `https://gitcode.com/ChaosJohn/slides/blob/main/xxx.html`）只展示源码，点击“源码”按钮会用新标签打开 `raw.gitcode.com/...` 的纯文本——因为 raw 服务返回的 `Content-Type` 是 `text/plain`，浏览器不会渲染。
 
-本项目提供一个带 **tabbar + 地址栏 + iframe** 的 browser-in-browser 工具，并通过浏览器扩展**全局拦截** `raw.gitcode.com` 的 `*.html` 新标签，转入工具内新 tab 用 iframe 直接渲染。
+本项目提供两种使用方式：
 
-## 目录结构
+## 网页版（推荐，无需安装任何东西）
 
-```
-├── extension/            # 整个目录即浏览器扩展（MV3，Chrome / Edge 通用）
-│   ├── manifest.json
-│   ├── background.js     # service worker：全局拦截 + 就近落入 + 地址栏跟踪中继
-│   ├── content.js        # 注入 gitcode 所有 frame，上报 iframe 内导航
-│   ├── rules.json        # declarativeNetRequest：raw HTML 的 Content-Type 改写为 text/html
-│   ├── index.html        # 工具页（扩展页；直接双击也可作为纯静态页打开）
-│   ├── app.js            # 工具页逻辑（tabbar / 地址栏 / iframe 管理）
-│   ├── style.css
-│   └── icons/
-└── scripts/gen_icons.py  # 图标生成脚本（无第三方依赖）
-```
+**在线地址**：`https://chaosjohn.github.io/gitcode-html-render/`
 
-## 安装扩展（推荐，完整功能）
+- 输入 gitcode 仓库 / 目录地址（如 `gitcode.com/Cangjie/proposal/tree/main/proposals`）→ 内置文件浏览器逐级浏览，点击 HTML 文件直接渲染
+- 直接粘贴 `raw.gitcode.com/.../xxx.html` 链接 → 立即渲染
+- **直链分享**：`.../#open=<编码后的文件URL>` 打开即沉浸式渲染该文件，适合把某个 HTML 文件直接分享给别人看
+- 原理：GitCode API（`api.gitcode.com`）对匿名请求开放 CORS，网页直接读取公开仓库内容（base64 解码），用 `blob:` URL 在 iframe 中以 `text/html` 渲染；HTML 中注入 `<base>` 指向 raw 同目录，使相对路径的图片/CSS/JS 仍可加载
+- 限制：仅支持**公开仓库**；私有/受限仓库（如 `CangjiePL/wikishare`）API 返回 403，网页版无法读取——请用下方扩展版（登录态 + DNR 头改写不受此限）
+
+## 扩展版（完整功能）
+
+提供带 **tabbar + 地址栏 + iframe** 的 browser-in-browser 工具，并**全局拦截** `raw.gitcode.com` 的 `*.html` 新标签，转入工具内新 tab 用 iframe 直接渲染。
+
+### 安装
 
 1. Chrome / Edge 打开 `chrome://extensions`（Edge 为 `edge://extensions`）
 2. 右上角开启 **开发者模式**
 3. 点击 **加载已解压的扩展程序**，选择本仓库的 `extension/` 目录
 4. 点击工具栏中的扩展图标即可打开 / 聚焦 browser-in-browser
 
-## 使用
+### 使用
 
 - **新建标签页默认空白**（显示占位提示，不加载任何地址）。
 - 地址栏：输入网址回车即在本 tab 的 iframe 中打开（自动补 `https://`）；获得焦点时自动弹出**快捷地址列表**（输入时实时过滤，↑/↓ 选择，点击或回车即在当前 tab 打开）。快捷列表在 `extension/app.js` 顶部的 `QUICK_URLS` 中增删。
@@ -40,14 +39,37 @@ GitCode 的 blob 页面（如 `https://gitcode.com/ChaosJohn/slides/blob/main/xx
   3. 移除 / 原地替换被拦截的原生标签页。
 - iframe 内的导航（扩展模式下，gitcode 域内的页面加载）会同步更新对应内部 tab 的地址栏。
 
+## 目录结构
+
+```
+├── extension/            # 整个目录即浏览器扩展（MV3，Chrome / Edge 通用）
+│   ├── manifest.json
+│   ├── background.js     # service worker：全局拦截 + 就近落入 + 地址栏跟踪中继
+│   ├── content.js        # 注入 gitcode 所有 frame，上报 iframe 内导航
+│   ├── no-sw.js          # MAIN world 注入：禁止 gitcode 注册 Service Worker
+│   ├── rules.json        # declarativeNetRequest：Content-Type 改写 / XFO 剔除 / sw.js 拦截
+│   ├── index.html        # 工具页
+│   ├── app.js            # 工具页逻辑（tabbar / 地址栏 / iframe 管理）
+│   ├── style.css
+│   └── icons/
+├── docs/                 # GitHub Pages 网页版（https://chaosjohn.github.io/gitcode-html-render/）
+│   ├── index.html
+│   ├── web.js            # 网页版逻辑（GitCode API 取数 + blob 渲染 + 文件浏览器）
+│   └── style.css
+├── .github/workflows/deploy-pages.yml  # push main 自动部署 Pages
+└── scripts/gen_icons.py  # 图标生成脚本（无第三方依赖）
+```
+
 ## 双模式说明
 
-| 能力 | 扩展模式 | 独立模式（双击 `extension/index.html`） |
-| --- | --- | --- |
-| tabbar / 地址栏 / iframe 浏览 | ✅ | ✅ |
-| 全局拦截 raw HTML 新标签并渲染 | ✅ | ❌（无扩展 API） |
-| raw HTML 渲染 | ✅（DNR 改写 `Content-Type`） | ❌（`text/plain` 且无 CORS，只显示纯文本） |
-| iframe 内导航更新地址栏 | ✅（gitcode 域内） | ❌（同源策略限制） |
+| 能力 | 网页版（GitHub Pages） | 扩展模式 | 独立模式（双击 `extension/index.html`） |
+| --- | --- | --- | --- |
+| 渲染 gitcode 公开仓库 HTML | ✅（API + blob URL） | ✅（DNR 改写 `Content-Type`） | ❌（`text/plain` 且无 CORS） |
+| 浏览仓库目录 / 选择文件 | ✅（内置文件浏览器） | ✅（直接嵌 gitcode 页面） | ❌ |
+| 渲染 gitcode 仓库内其它页面 | ❌（主站 XFO 不可嵌） | ✅ | ❌ |
+| 登录后访问受限/私有仓库 | ❌（匿名 API） | ✅（浏览器登录态） | ❌ |
+| 全局拦截 raw HTML 新标签 | ❌ | ✅ | ❌（无扩展 API） |
+| 安装成本 | 零（打开网页即用） | 加载扩展目录 | 零但功能极少 |
 
 ## 实现原理
 

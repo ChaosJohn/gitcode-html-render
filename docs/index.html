@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitCode HTML Renderer</title>
+  <link rel="icon" href="icons/icon48.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 顶部 tab 栏 -->
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="newtab" title="新建标签页（空白页）">+</button>
+  </div>
+
+  <!-- 地址栏 -->
+  <div id="toolbar">
+    <button id="reload" title="重新加载当前标签页">&#10227;</button>
+    <div id="addr-wrap">
+      <input id="addr" type="text" spellcheck="false" autocomplete="off"
+             placeholder="输入 gitcode 仓库地址浏览文件，或直接粘贴 raw / blob 链接渲染 HTML" />
+      <div id="addr-menu" hidden></div>
+    </div>
+    <span id="mode" title="网页版：无需安装扩展"></span>
+  </div>
+
+  <!-- 内容区：所有内部 tab 的 iframe / 文件浏览器常驻，切换显隐以保留状态 -->
+  <div id="viewport"></div>
+
+  <!-- 沉浸模式（solo）：鼠标移到顶部边缘临时呼出界面 -->
+  <div id="edge-trigger"></div>
+
+  <script src="web.js"></script>
+</body>
+</html>
