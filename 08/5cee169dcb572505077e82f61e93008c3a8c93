@@ -1,0 +1,14 @@
+docs/web.js
+  h_24be5f9e02d8b0 55-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "085cee169dcb572505077e82f61e93008c3a8c93",
+  "prompts": {},
+  "humans": {
+    "h_24be5f9e02d8b0": {
+      "author": "Chaos John <chaosjohn.yjh@iclpud.com>"
+    }
+  }
+}
