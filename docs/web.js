@@ -129,11 +129,17 @@ const API = "https://api.gitcode.com/api/v5";
 async function apiFetch(url) {
   const r = await fetch(url);
   if (!r.ok) {
+    if (r.status === 429) {
+      throw new Error("GitCode API 限流（429），请稍等 1-2 分钟后重试");
+    }
     let msg = r.status + " " + r.statusText;
     try {
       const j = await r.json();
-      if (j && j.message) msg = j.message;
+      if (j && (j.message || j.error_message)) msg = j.message || j.error_message;
     } catch {}
+    if (r.status === 401 || r.status === 403) {
+      throw new Error("仓库不可匿名访问（私有/受限仓库仅支持扩展版）：" + msg);
+    }
     throw new Error(msg);
   }
   return r.json();
