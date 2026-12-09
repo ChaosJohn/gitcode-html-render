@@ -93,6 +93,6 @@ GitCode 的 blob 页面（如 `https://gitcode.com/ChaosJohn/slides/blob/main/xx
 - raw 页面里**相对路径**引用的图片 / CSS / JS 会按 `raw.gitcode.com` 的路径解析，可能 404（受 GitCode raw 路径结构限制）。
 - gitcode 主站的纯前端 SPA 路由跳转不会重新触发 content script，地址栏更新以实际页面加载为准。
 - 非 gitcode 域名站点不会上报导航（地址栏不跟踪），且部分站点带 `X-Frame-Options` 会拒绝被 iframe 嵌入。
-- **登录态**：iframe 属于跨站上下文，`SameSite=Lax/Strict` 的 Cookie 不会随 iframe 内请求发送，且若浏览器开启第三方 Cookie 拦截，登录态可能不可见——iframe 内的 gitcode 可能呈现未登录状态。如需要，可后续用 `chrome.cookies` + 动态规则转发 Cookie 来解决。
+- **登录态（v1.7.0）**：扩展通过 `chrome.cookies` 读取 gitcode 会话 Cookie，用 DNR 会话规则强制注入到 iframe 对 gitcode 的全部请求（含页面内的 XHR）。跨站 iframe 默认不带 `SameSite=Lax/Strict` 的 Cookie，注入后 iframe 内呈现你的真实登录态，可访问登录后才能看的仓库（如受限的 `CangjiePL/wikishare`）。Cookie 变化（登录/登出/续期）自动刷新规则；注入仅作用于 gitcode.com 域，不会把 Cookie 泄给其它站点。
 - 自动修复会短暂打开一个后台 gitcode 标签页（完成后自动关闭）；清理后 gitcode 站内 SW 缓存会被清空，属正常现象。
 - 移除 CSP 响应头会弱化 iframe 内页面的 CSP 防护（仅限本工具 iframe 中的 gitcode 页面，且该站当前实际未下发 CSP）。

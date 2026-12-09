@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "GitCode Browser-in-Browser",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "在 browser-in-browser 中渲染 gitcode raw HTML。全局拦截 raw.gitcode.com 的 *.html 新标签，转入工具内新 tab 用 iframe 渲染。",
   "permissions": [
     "tabs",
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
-    "scripting"
+    "scripting",
+    "cookies"
   ],
   "host_permissions": [
     "https://gitcode.com/*",

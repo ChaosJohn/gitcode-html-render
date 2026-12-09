@@ -12,6 +12,7 @@
 const RAW_HOST = "raw.gitcode.com";
 const TOOL_PAGE = "index.html";
 const TOOL_URL = chrome.runtime.getURL(TOOL_PAGE);
+const GIT_HOSTS = ["gitcode.com", ".gitcode.com"];
 
 /** raw.gitcode.com 上路径以 .html/.htm 结尾的 URL */
 function isRawHtmlUrl(u) {
@@ -104,6 +105,91 @@ try {
     .catch((e) => console.error("动态规则注册失败", e));
 } catch (e) {
   console.error("动态规则注册异常", e);
+}
+
+/* ---------------- 登录态 Cookie 注入 ----------------
+ * 工具页（chrome-extension:// 源）里的跨站 iframe 默认不带
+ * SameSite=Lax/Strict 的 Cookie，gitcode 的登录态在 iframe 中不可见，
+ * 登录后才能看的仓库/受限仓库（如 wikishare）会 403。
+ *
+ * 解法：用 chrome.cookies 读取 gitcode 会话 Cookie，通过 DNR 会话规则
+ * （ID 105）对发往 gitcode.com 的请求强制 set Cookie 头。
+ * - 覆盖 main_frame/sub_frame/xmlhttprequest 等全部资源类型
+ *   （iframe 内 SPA 的 XHR 也能拿到登录态）
+ * - cookie 变化（登录/登出/续期）时自动刷新规则
+ * - 用户正常浏览 gitcode.com 的顶层请求本来就在发送同一批 cookie，
+ *   覆盖为相同值无副作用；iframe 中的请求则因此获得登录态
+ */
+const COOKIE_RULE_ID = 105;
+
+async function refreshCookieRule() {
+  if (!chrome.cookies) return;
+  try {
+    const all = [];
+    for (const domain of GIT_HOSTS) {
+      const list = await chrome.cookies.getAll({ domain });
+      all.push(...list);
+    }
+    // 按 (name, domain, path) 去重（domain 与 .domain 两次查询会重叠）
+    const seen = new Map();
+    for (const c of all) seen.set(c.name + "|" + c.domain + "|" + c.path, c);
+    const cookieHeader = [...seen.values()]
+      .map((c) => `${c.name}=${c.value}`)
+      .join("; ");
+
+    const rules = cookieHeader
+      ? [
+          {
+            id: COOKIE_RULE_ID,
+            priority: 1,
+            action: {
+              type: "modifyHeaders",
+              requestHeaders: [
+                { header: "Cookie", operation: "set", value: cookieHeader },
+              ],
+            },
+            condition: {
+              urlFilter: "||gitcode.com/",
+              resourceTypes: [
+                "main_frame",
+                "sub_frame",
+                "xmlhttprequest",
+                "script",
+                "stylesheet",
+                "image",
+                "font",
+                "media",
+                "websocket",
+                "webbundle",
+                "other",
+              ],
+            },
+          },
+        ]
+      : [];
+
+    await chrome.declarativeNetRequest.updateSessionRules({
+      removeRuleIds: [COOKIE_RULE_ID],
+      addRules: rules,
+    });
+    console.log(
+      "[bib] cookie 规则已刷新：" +
+        (cookieHeader ? seen.size + " 条 cookie" : "无 cookie（未登录）")
+    );
+  } catch (e) {
+    console.error("cookie 规则刷新失败", e);
+  }
+}
+
+// SW 启动 + cookie 变化（登录/登出/续期）时刷新
+refreshCookieRule();
+if (chrome.cookies && chrome.cookies.onChanged) {
+  chrome.cookies.onChanged.addListener((change) => {
+    const d = change.cookie.domain || "";
+    if (d === "gitcode.com" || d.endsWith(".gitcode.com")) {
+      refreshCookieRule();
+    }
+  });
 }
 
 /* ---------------- 拦截 ---------------- */
