@@ -1,0 +1,18 @@
+README.md
+  h_24be5f9e02d8b0 96
+extension/background.js
+  h_24be5f9e02d8b0 15,110-194
+extension/manifest.json
+  h_24be5f9e02d8b0 4,10-11,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ce01284ca05235876cb184f013ddbe4e846a8662",
+  "prompts": {},
+  "humans": {
+    "h_24be5f9e02d8b0": {
+      "author": "Chaos John <chaosjohn.yjh@iclpud.com>"
+    }
+  }
+}
