@@ -22,7 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # fail_on_api_error: false —— 仓库尚未启用 Pages 时跳过 API 校验，
+      # 由下一步 deploy-pages@v4 自动创建并部署站点
       - uses: actions/configure-pages@v5
+        with:
+          fail_on_api_error: false
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
