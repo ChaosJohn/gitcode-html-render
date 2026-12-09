@@ -52,6 +52,9 @@ function normalizeUrl(input) {
   if (!s) return null;
   if (/^https?:\/\//i.test(s)) return s;
   if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+  // gitcode.com/... 形式（无协议）补 https，避免被当 owner/repo 简写
+  if (/^(www\.)?(gitcode\.com|raw\.gitcode\.com)\//i.test(s))
+    return "https://" + s;
   // 允许 owner/repo(/path) 简写
   if (/^[\w.-]+\/[\w.-]+(\/.*)?$/i.test(s)) return "https://gitcode.com/" + s;
   return "https://" + s;
